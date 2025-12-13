@@ -2,8 +2,10 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
 
-// https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
+  // 🔴 GITHUB PAGES UCHUN SHART
+  base: mode === "production" ? "/faadport/" : "/",
+
   plugins: [
     react(),
     mode === "development"
@@ -38,12 +40,9 @@ window.addEventListener('message', async (message) => {
     },
   },
 
-  // 🟩🟩🟩 NGROK MUAMMOSINI HAL QILUVCHI QISMI 🟩🟩🟩
   server: {
-    host: true, // local network + ngrok uchun
+    host: true,
     strictPort: false,
-    allowedHosts: true, // barcha ngrok hostlariga ruxsat
-    // Agar faqat bitta domenni ruxsat bermoqchi bo'lsang:
-    // allowedHosts: ["unchested-donn-intestinal.ngrok-free.dev"],
+    allowedHosts: true,
   },
 }));
