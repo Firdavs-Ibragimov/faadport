@@ -1,0 +1,49 @@
+name: Build and push to public deploy repo
+
+on:
+  push:
+    branches: [main, master]
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        env:
+          VITE_CONVEX_URL: ${{ secrets.VITE_CONVEX_URL }}
+        run: npm run build
+
+      - name: Prepare and push to deploy repo
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          DEPLOY_REPO: ${{ secrets.DEPLOY_REPO }}
+        run: |
+          set -e
+          if [ -z "$GH_TOKEN" ] || [ -z "$DEPLOY_REPO" ]; then
+            echo "GH_TOKEN and DEPLOY_REPO secrets must be set in the private repo";
+            exit 1;
+          fi
+
+          # Create a clean temporary repo from the built files and push to public repo
+          cd dist
+          git init
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Deploy from private repo: $GITHUB_SHA" || true
+
+          # Force push to the public repo's main branch
+          GIT_PUSH_URL="https://x-access-token:${GH_TOKEN}@github.com/${DEPLOY_REPO}.git"
+          git push --force "$GIT_PUSH_URL" main:main
